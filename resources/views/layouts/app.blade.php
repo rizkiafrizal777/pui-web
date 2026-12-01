@@ -43,16 +43,18 @@
 </head>
 <body>
 
+<a class="visually-hidden-focusable" href="#main-content">Lewati ke konten utama</a>
+
 <div class="container-fluid p-0">
     <div class="row g-0">
         <!-- Sidebar -->
-        <div class="col-md-2 sidebar d-flex flex-column">
+        <aside class="col-md-2 sidebar d-flex flex-column">
             <div class="p-3 text-center border-bottom border-secondary">
                 <h5 class="mb-0">Ngesis Coffee</h5>
                 <small class="text-muted">{{ ucfirst(Auth::user()->role) }} Panel</small>
             </div>
             
-            <div class="mt-3 flex-grow-1">
+            <nav class="mt-3 flex-grow-1" aria-label="Navigasi utama">
                 @if(Auth::user()->role === 'admin')
                     <a href="{{ route('admin.dashboard') }}" class="{{ request()->routeIs('admin.dashboard') ? 'active' : '' }}">
                         <i class="bi bi-speedometer2 me-2"></i> Dashboard
@@ -92,39 +94,39 @@
                         <i class="bi bi-gear me-2"></i> Pengaturan
                     </a>
                 @endif
-            </div>
-        </div>
+            </nav>
+        </aside>
 
         <!-- Main Content -->
         <div class="col-md-10 d-flex flex-column">
             <!-- Topbar -->
-            <div class="topbar p-3 d-flex justify-content-between align-items-center">
+            <header class="topbar p-3 d-flex justify-content-between align-items-center">
                 <div>
                     <h5 class="mb-0">@yield('header_title', 'Dashboard')</h5>
                 </div>
                 <div>
                     <span class="me-3"><i class="bi bi-person-circle"></i> {{ Auth::user()->nama }}</span>
                 </div>
-            </div>
+            </header>
 
             <!-- Page Content -->
-            <div class="content-area flex-grow-1">
+            <main id="main-content" class="content-area flex-grow-1">
                 @if(session('success'))
                     <div class="alert alert-success alert-dismissible fade show" role="alert">
                         {{ session('success') }}
-                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup"></button>
                     </div>
                 @endif
 
                 @if(session('error'))
                     <div class="alert alert-danger alert-dismissible fade show" role="alert">
                         {{ session('error') }}
-                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup"></button>
                     </div>
                 @endif
 
                 @yield('content')
-            </div>
+            </main>
         </div>
     </div>
 </div>

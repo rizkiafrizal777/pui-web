@@ -15,7 +15,7 @@
                 <strong>Berhasil!</strong> {{ session('success') }}
             </div>
         </div>
-        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup"></button>
     </div>
     @endif
     @if(session('error'))
@@ -26,7 +26,7 @@
                 <strong>Perhatian!</strong> {{ session('error') }}
             </div>
         </div>
-        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup"></button>
     </div>
     @endif
 
@@ -220,18 +220,18 @@
                             @csrf
 
                             {{-- 1. Pilih Jenis Shift --}}
-                            <div class="mb-4">
-                                <label class="form-label fw-semibold text-secondary mb-3">
-                                    <i class="bi bi-list-check me-1"></i>1. Pilih Jenis Shift <span class="text-danger">*</span>
-                                </label>
+                            <fieldset class="mb-4" @error('nama_shift') aria-describedby="nama-shift-error" @enderror>
+                                <legend class="form-label fw-semibold text-secondary mb-3">
+                                    <i class="bi bi-list-check me-1" aria-hidden="true"></i>1. Pilih Jenis Shift <span class="text-danger">*</span>
+                                </legend>
                                 <div class="row g-3">
                                     {{-- Shift Pagi --}}
                                     <div class="col-sm-4">
                                         <input type="radio" class="btn-check" name="nama_shift" id="shift_pagi" value="pagi" required
                                             {{ old('nama_shift') === 'pagi' ? 'checked' : '' }}>
-                                        <label class="btn btn-outline-warning w-100 py-3 rounded-4 text-start shift-option" for="shift_pagi">
+                                        <label class="btn btn-outline-secondary w-100 py-3 rounded-4 text-start shift-option" for="shift_pagi">
                                             <div class="text-center">
-                                                <i class="bi bi-sunrise fs-2 text-warning d-block mb-2"></i>
+                                                <i class="bi bi-sunrise fs-2 text-warning-emphasis d-block mb-2" aria-hidden="true"></i>
                                                 <span class="fw-bold d-block">Pagi</span>
                                                 <small class="text-muted">07:00 – 15:00</small>
                                             </div>
@@ -241,9 +241,9 @@
                                     <div class="col-sm-4">
                                         <input type="radio" class="btn-check" name="nama_shift" id="shift_sore" value="sore" required
                                             {{ old('nama_shift') === 'sore' ? 'checked' : '' }}>
-                                        <label class="btn btn-outline-info w-100 py-3 rounded-4 text-start shift-option" for="shift_sore">
+                                        <label class="btn btn-outline-secondary w-100 py-3 rounded-4 text-start shift-option" for="shift_sore">
                                             <div class="text-center">
-                                                <i class="bi bi-cloud-sun fs-2 text-info d-block mb-2"></i>
+                                                <i class="bi bi-cloud-sun fs-2 text-info-emphasis d-block mb-2" aria-hidden="true"></i>
                                                 <span class="fw-bold d-block">Sore</span>
                                                 <small class="text-muted">15:00 – 23:00</small>
                                             </div>
@@ -263,11 +263,11 @@
                                     </div>
                                 </div>
                                 @error('nama_shift')
-                                    <div class="text-danger small mt-2">
+                                    <div id="nama-shift-error" class="text-danger small mt-2">
                                         <i class="bi bi-exclamation-circle me-1"></i>{{ $message }}
                                     </div>
                                 @enderror
-                            </div>
+                            </fieldset>
 
                             {{-- 2. Input Modal Awal Kasir --}}
                             <div class="mb-4">
@@ -550,7 +550,7 @@
                     </h5>
                     <small class="text-muted">Sesi Shift #{{ $shiftAktif->id }} — {{ ucfirst($shiftAktif->nama_shift) }} ({{ \Carbon\Carbon::parse($shiftAktif->tgl_shift)->translatedFormat('d M Y') }})</small>
                 </div>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
             </div>
 
             <form action="{{ route('kasir.shift.selesai') }}" method="POST" id="formSelesaiShift">
@@ -719,7 +719,7 @@
                 <h5 class="modal-title fw-bold text-secondary" id="modalDetailLabel">
                     <i class="bi bi-file-earmark-text text-primary me-2"></i>Detail Sesi Shift (Mode Baca Saja)
                 </h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
             </div>
             <div class="modal-body py-4" id="contentDetailShift">
                 <div class="text-center py-4">
@@ -1006,7 +1006,7 @@
                 </div>
 
                 <div class="mb-2">
-                    <label class="form-label small fw-bold text-muted mb-1">Catatan Shift Kasir:</label>
+                    <div class="form-label small fw-bold text-muted mb-1">Catatan Shift Kasir:</div>
                     <div class="p-2 bg-body-tertiary rounded border small text-dark">
                         ${d.catatan ? d.catatan.replace(/\n/g, '<br>') : '-'}
                     </div>

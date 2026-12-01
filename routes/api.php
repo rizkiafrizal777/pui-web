@@ -37,7 +37,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/pesanan/{id}', [PesananController::class, 'show']);
 
     // POST (buat transaksi baru) — WAJIB shift aktif
-    Route::post('/pesanan', [PesananController::class, 'store'])->middleware('cek.shift');
+    Route::post('/pesanan', [PesananController::class, 'store'])->middleware(['role:kasir', 'cek.shift']);
 
     // Endpoint Logout
     Route::post('/logout', [AuthController::class, 'logout']);

@@ -15,14 +15,14 @@
                     @csrf
                     
                     <div class="mb-3">
-                        <label class="form-label">Nama</label>
-                        <input type="text" class="form-control" value="{{ $user->nama }}" disabled>
+                        <label for="profile_name" class="form-label">Nama</label>
+                        <input type="text" id="profile_name" class="form-control" value="{{ $user->nama }}" disabled>
                         <small class="text-muted">Nama tidak dapat diubah di sini.</small>
                     </div>
 
                     <div class="mb-3">
-                        <label class="form-label">Email</label>
-                        <input type="email" name="email" class="form-control @error('email') is-invalid @enderror" value="{{ old('email', $user->email) }}" required>
+                        <label for="profile_email" class="form-label">Email</label>
+                        <input type="email" id="profile_email" name="email" class="form-control @error('email') is-invalid @enderror" value="{{ old('email', $user->email) }}" required>
                         @error('email')
                             <div class="invalid-feedback">{{ $message }}</div>
                         @enderror
@@ -32,16 +32,16 @@
                     <h6 class="mb-3">Ganti Password <small class="text-muted">(Opsional)</small></h6>
                     
                     <div class="mb-3">
-                        <label class="form-label">Password Baru</label>
-                        <input type="password" name="password" class="form-control @error('password') is-invalid @enderror" placeholder="Biarkan kosong jika tidak ingin mengubah password">
+                        <label for="new_password" class="form-label">Password Baru</label>
+                        <input type="password" id="new_password" name="password" class="form-control @error('password') is-invalid @enderror" placeholder="Biarkan kosong jika tidak ingin mengubah password">
                         @error('password')
                             <div class="invalid-feedback">{{ $message }}</div>
                         @enderror
                     </div>
 
                     <div class="mb-4">
-                        <label class="form-label">Konfirmasi Password Baru</label>
-                        <input type="password" name="password_confirmation" class="form-control" placeholder="Ketik ulang password baru">
+                        <label for="new_password_confirmation" class="form-label">Konfirmasi Password Baru</label>
+                        <input type="password" id="new_password_confirmation" name="password_confirmation" class="form-control" placeholder="Ketik ulang password baru">
                     </div>
 
                     <div class="d-grid">

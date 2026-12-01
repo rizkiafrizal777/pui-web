@@ -10,13 +10,13 @@
     @if(session('success'))
     <div class="alert alert-success alert-dismissible fade show shadow-sm border-0 rounded-4 mb-4" role="alert">
         <i class="bi bi-check-circle-fill me-2"></i> {{ session('success') }}
-        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup"></button>
     </div>
     @endif
     @if(session('error'))
     <div class="alert alert-danger alert-dismissible fade show shadow-sm border-0 rounded-4 mb-4" role="alert">
         <i class="bi bi-exclamation-triangle-fill me-2"></i> {{ session('error') }}
-        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup"></button>
     </div>
     @endif
 
@@ -251,7 +251,7 @@
 
                     {{-- Catatan Kasir --}}
                     <div class="mb-0">
-                        <label class="form-label small fw-bold text-secondary mb-1">Catatan Kasir terkait Sesi / Selisih:</label>
+                        <div class="form-label small fw-bold text-secondary mb-1">Catatan Kasir terkait Sesi / Selisih:</div>
                         <div class="p-3 bg-light rounded-3 border text-dark small">
                             {{ $shift->catatan ?: 'Tidak ada catatan dari kasir.' }}
                         </div>
@@ -507,7 +507,7 @@
                 <h5 class="modal-title fw-bold text-danger" id="modalForceCloseDetailLabel">
                     <i class="bi bi-shield-x text-danger me-2"></i>Force Close Sesi Shift
                 </h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
             </div>
             <form method="POST" action="{{ route('admin.shift.forceClose', $shift->id) }}">
                 @csrf

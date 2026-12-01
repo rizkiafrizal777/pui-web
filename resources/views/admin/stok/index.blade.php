@@ -52,7 +52,8 @@
                                 {{-- Form Tambah Stok --}}
                                 <form action="{{ route('stok.tambah', $p->id) }}" method="POST" class="d-flex gap-1 align-items-center">
                                     @csrf
-                                    <input type="number" name="jumlah" class="form-control form-control-sm text-center"
+                                    <label for="add-stock-{{ $p->id }}" class="visually-hidden">Jumlah stok untuk {{ $p->nama_produk }}</label>
+                                    <input type="number" id="add-stock-{{ $p->id }}" name="jumlah" class="form-control form-control-sm text-center"
                                            style="width:70px;" min="1" max="9999" value="1" required>
                                     <button type="submit" class="btn btn-sm btn-success" title="Tambah Stok">
                                         <i class="bi bi-plus-lg"></i> Tambah
@@ -60,7 +61,7 @@
                                 </form>
 
                                 {{-- Tombol Set Stok (modal) --}}
-                                <button class="btn btn-sm btn-outline-primary" title="Atur Stok Manual"
+                                <button type="button" class="btn btn-sm btn-outline-primary" aria-label="Atur stok manual untuk {{ $p->nama_produk }}" title="Atur Stok Manual"
                                         onclick="openSetModal({{ $p->id }}, '{{ addslashes($p->nama_produk) }}', {{ $p->stok }})">
                                     <i class="bi bi-pencil-square"></i>
                                 </button>
@@ -84,13 +85,13 @@
         <div class="modal-content">
             <div class="modal-header" style="background-color:#6F4E37; color:white;">
                 <h6 class="modal-title" id="modalSetStokLabel"><i class="bi bi-pencil-square me-2"></i>Atur Stok Manual</h6>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Tutup"></button>
             </div>
             <form id="formSetStok" method="POST">
                 @csrf
                 <div class="modal-body">
                     <p class="mb-2 text-muted small">Produk: <span id="setStokNama" class="fw-bold text-dark"></span></p>
-                    <label class="form-label">Stok Baru <span class="text-danger">*</span></label>
+                    <label for="setStokInput" class="form-label">Stok Baru <span class="text-danger">*</span></label>
                     <input type="number" name="stok" id="setStokInput" class="form-control text-center"
                            min="0" max="9999" required>
                 </div>

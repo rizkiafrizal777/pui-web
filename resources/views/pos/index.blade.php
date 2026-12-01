@@ -31,25 +31,33 @@
     <div class="col-md-8">
         <div class="card shadow-sm h-100">
             <div class="card-header bg-white pb-0 border-0 pt-3">
-                <input type="text" id="searchInput" class="form-control form-control-lg" placeholder="Cari nama produk...">
+                <label for="searchInput" class="visually-hidden">Cari produk berdasarkan nama</label>
+                <input type="search" id="searchInput" class="form-control form-control-lg" placeholder="Cari nama produk...">
+                <span id="productSearchStatus" class="visually-hidden" role="status" aria-live="polite" aria-atomic="true"></span>
             </div>
             <div class="card-body">
                 <div class="row g-3" id="productGrid">
                     @forelse($produk as $p)
                     <div class="col-md-4 product-item" data-nama="{{ strtolower($p->nama_produk) }}">
-                        <div class="card h-100 product-card {{ $p->stok <= 0 ? 'opacity-75' : '' }}" role="button" onclick="addToCart({{ $p->id }}, '{{ addslashes($p->nama_produk) }}', {{ $p->harga }}, {{ $p->stok }})">
+                        <button type="button" class="card h-100 w-100 text-center product-card p-0 {{ $p->stok <= 0 ? 'opacity-75' : '' }}"
+                                data-product-id="{{ $p->id }}"
+                                data-product-name="{{ $p->nama_produk }}"
+                                data-product-price="{{ $p->harga }}"
+                                data-product-stock="{{ $p->stok }}"
+                                {{ $p->stok <= 0 ? 'disabled' : '' }}
+                                aria-label="{{ $p->stok <= 0 ? 'Stok habis untuk ' . $p->nama_produk : 'Tambah ' . $p->nama_produk . ' ke keranjang' }}, harga Rp {{ number_format($p->harga, 0, ',', '.') }}, stok {{ $p->stok }}">
                             @if($p->foto)
-                                <img src="{{ asset('storage/'.$p->foto) }}" class="card-img-top" alt="{{ $p->nama_produk }}" style="height: 150px; object-fit: cover;">
+                                <img src="{{ asset('storage/'.$p->foto) }}" class="card-img-top" alt="" style="height: 150px; object-fit: cover;">
                             @else
-                                <div class="bg-secondary text-white d-flex align-items-center justify-content-center" style="height: 150px;">
-                                    <i class="bi bi-cup-hot fs-1"></i>
-                                </div>
+                                <span class="bg-secondary text-white d-flex align-items-center justify-content-center" style="height: 150px;">
+                                    <i class="bi bi-cup-hot fs-1" aria-hidden="true"></i>
+                                </span>
                             @endif
-                            <div class="card-body p-2 text-center d-flex flex-column justify-content-between">
-                                <div>
-                                    <h6 class="card-title mb-1 text-truncate">{{ $p->nama_produk }}</h6>
+                            <span class="card-body p-2 text-center d-flex flex-column justify-content-between">
+                                <span>
+                                    <span class="card-title mb-1 text-truncate d-block">{{ $p->nama_produk }}</span>
                                     <span class="badge bg-secondary mb-1">{{ $p->kategori->nama ?? '-' }}</span>
-                                    <div class="mb-2">
+                                    <span class="mb-2 d-block">
                                         @if($p->stok <= 0)
                                             <span class="badge bg-danger">Habis</span>
                                         @elseif($p->stok <= 5)
@@ -57,11 +65,11 @@
                                         @else
                                             <span class="badge bg-light text-dark">Stok: {{ $p->stok }}</span>
                                         @endif
-                                    </div>
-                                </div>
-                                <p class="card-text fw-bold text-success mb-0">Rp {{ number_format($p->harga, 0, ',', '.') }}</p>
-                            </div>
-                        </div>
+                                    </span>
+                                </span>
+                                <span class="card-text fw-bold text-success mb-0">Rp {{ number_format($p->harga, 0, ',', '.') }}</span>
+                            </span>
+                        </button>
                     </div>
                     @empty
                     <div class="col-12 text-center text-muted my-5">
@@ -88,6 +96,7 @@
                     <p>Belum ada produk di keranjang</p>
                 </div>
                 <div id="cartItems"></div>
+                <span id="cartStatus" class="visually-hidden" role="status" aria-live="polite" aria-atomic="true"></span>
             </div>
 
             <div class="card-footer bg-white border-top border-2">
@@ -98,13 +107,13 @@
 
                 <!-- No. Meja -->
                 <div class="mb-3">
-                    <label class="form-label text-muted small">No. Meja (Opsional)</label>
+                    <label for="noMeja" class="form-label text-muted small">No. Meja (Opsional)</label>
                     <input type="text" id="noMeja" class="form-control" placeholder="Contoh: 1, 2, atau VIP...">
                 </div>
 
                 <!-- Metode Pembayaran -->
                 <div class="mb-3">
-                    <label class="form-label text-muted small">Metode Pembayaran</label>
+                    <label for="metodeBayar" class="form-label text-muted small">Metode Pembayaran</label>
                     <select id="metodeBayar" class="form-select" onchange="toggleKembalian()">
                         <option value="tunai">Tunai</option>
                         <option value="qris">QRIS</option>
@@ -116,7 +125,7 @@
                 <div id="sectionKembalian" class="mb-3 p-3 rounded"
                      style="background:#f0faf0; border:1px solid #c3e6cb;">
 
-                    <label class="form-label text-muted small fw-bold">Uang Diterima</label>
+                    <label for="uangDiterima" class="form-label text-muted small fw-bold">Uang Diterima</label>
                     <div class="input-group mb-2">
                         <span class="input-group-text">Rp</span>
                         <input type="text" id="uangDiterima" class="form-control text-end"
@@ -163,17 +172,34 @@
 <style>
     .product-card { transition: transform 0.2s, box-shadow 0.2s; }
     .product-card:hover { transform: translateY(-5px); box-shadow: 0 4px 15px rgba(0,0,0,0.1); border-color: #6F4E37; }
+    .product-card:focus-visible { outline: 3px solid #6F4E37; outline-offset: 2px; }
 </style>
 <script>
     // ── State ───────────────────────────────────────────────────────────────
     let cart = {};
 
     // ── 1. Filter Pencarian Real-time ────────────────────────────────────────
-    document.getElementById('searchInput').addEventListener('keyup', function(e) {
+    document.getElementById('productGrid').addEventListener('click', function(e) {
+        const button = e.target.closest('[data-product-id]');
+        if (!button) return;
+
+        addToCart(
+            Number(button.dataset.productId),
+            button.dataset.productName,
+            Number(button.dataset.productPrice),
+            Number(button.dataset.productStock)
+        );
+    });
+
+    document.getElementById('searchInput').addEventListener('input', function(e) {
         let keyword = e.target.value.toLowerCase();
+        let visibleCount = 0;
         document.querySelectorAll('.product-item').forEach(item => {
-            item.style.display = item.getAttribute('data-nama').includes(keyword) ? 'block' : 'none';
+            const isVisible = item.getAttribute('data-nama').includes(keyword);
+            item.style.display = isVisible ? 'block' : 'none';
+            if (isVisible) visibleCount += 1;
         });
+        document.getElementById('productSearchStatus').textContent = `${visibleCount} produk ditemukan.`;
     });
 
     // ── 2. Tambah ke Keranjang ───────────────────────────────────────────────
@@ -214,11 +240,12 @@
                     </div>
                     <div class="d-flex align-items-center" style="width:100px">
                         <input type="number" class="form-control form-control-sm text-center px-1"
+                               aria-label="Jumlah ${item.nama}"
                                value="${item.jumlah}" min="1" onchange="updateQty(${id}, this.value)">
                     </div>
                     <div class="text-end" style="width:80px">
                         <div class="fw-bold">Rp ${formatRupiah(item.subtotal)}</div>
-                        <button class="btn btn-sm text-danger p-0" onclick="removeItem(${id})">
+                        <button type="button" class="btn btn-sm text-danger p-0" aria-label="Hapus ${item.nama} dari keranjang" onclick="removeItem(${id})">
                             <small><i class="bi bi-x-circle"></i> hapus</small>
                         </button>
                     </div>
@@ -227,6 +254,10 @@
 
         totalEl.innerText = 'Rp ' + formatRupiah(getTotalCart());
         emptyCart.style.display = hasItems ? 'none' : 'block';
+        const itemCount = Object.values(cart).reduce((total, item) => total + item.jumlah, 0);
+        document.getElementById('cartStatus').textContent = hasItems
+            ? `Keranjang diperbarui: ${itemCount} item, total Rp ${formatRupiah(getTotalCart())}.`
+            : 'Keranjang kosong.';
 
         // Update tombol & kembalian setiap kali cart berubah
         updateBtnBayar();

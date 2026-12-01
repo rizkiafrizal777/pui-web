@@ -63,12 +63,12 @@
                 <form action="{{ route('admin.dashboard') }}" method="GET" class="row g-2 align-items-end justify-content-lg-end">
                     <input type="hidden" name="periode" value="custom">
                     <div class="col-sm-4 col-md-3">
-                        <label class="form-label small fw-bold text-secondary mb-1">Dari Tanggal</label>
-                        <input type="date" name="start_date" class="form-control form-control-sm rounded-3" value="{{ $customStart ?? \Carbon\Carbon::today()->format('Y-m-d') }}" required>
+                        <label for="start_date" class="form-label small fw-bold text-secondary mb-1">Dari Tanggal</label>
+                        <input type="date" id="start_date" name="start_date" class="form-control form-control-sm rounded-3" value="{{ $customStart ?? \Carbon\Carbon::today()->format('Y-m-d') }}" required>
                     </div>
                     <div class="col-sm-4 col-md-3">
-                        <label class="form-label small fw-bold text-secondary mb-1">Sampai Tanggal</label>
-                        <input type="date" name="end_date" class="form-control form-control-sm rounded-3" value="{{ $customEnd ?? \Carbon\Carbon::today()->format('Y-m-d') }}" required>
+                        <label for="end_date" class="form-label small fw-bold text-secondary mb-1">Sampai Tanggal</label>
+                        <input type="date" id="end_date" name="end_date" class="form-control form-control-sm rounded-3" value="{{ $customEnd ?? \Carbon\Carbon::today()->format('Y-m-d') }}" required>
                     </div>
                     <div class="col-sm-4 col-md-2">
                         <button type="submit" class="btn btn-sm btn-primary w-100 rounded-3 fw-semibold" style="background-color: #6F4E37; border-color: #6F4E37;">
@@ -544,8 +544,8 @@
                                         @endif
                                     </td>
                                     <td class="text-end">
-                                        <a href="{{ route('stok.index') }}" class="btn btn-sm btn-light border rounded-pill px-2" title="Kelola Stok">
-                                            <i class="bi bi-pencil-square"></i>
+                                        <a href="{{ route('stok.index') }}" class="btn btn-sm btn-light border rounded-pill px-2" aria-label="Kelola stok {{ $sp->nama_produk }}" title="Kelola Stok">
+                                            <i class="bi bi-pencil-square" aria-hidden="true"></i>
                                         </a>
                                     </td>
                                 </tr>

@@ -10,13 +10,13 @@
     @if(session('success'))
     <div class="alert alert-success alert-dismissible fade show shadow-sm border-0 rounded-4 mb-4" role="alert">
         <i class="bi bi-check-circle-fill me-2"></i> {{ session('success') }}
-        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup"></button>
     </div>
     @endif
     @if(session('error'))
     <div class="alert alert-danger alert-dismissible fade show shadow-sm border-0 rounded-4 mb-4" role="alert">
         <i class="bi bi-exclamation-triangle-fill me-2"></i> {{ session('error') }}
-        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup"></button>
     </div>
     @endif
 
@@ -289,8 +289,8 @@
                         <i class="bi bi-filter me-1"></i>Filter
                     </button>
                     @if(request()->hasAny(['dari', 'sampai', 'id_pengguna', 'nama_shift', 'status_pemeriksaan', 'status']))
-                        <a href="{{ route('admin.shift') }}" class="btn btn-sm btn-outline-secondary" title="Reset filter">
-                            <i class="bi bi-x-circle"></i>
+                        <a href="{{ route('admin.shift') }}" class="btn btn-sm btn-outline-secondary" aria-label="Reset filter" title="Reset filter">
+                            <i class="bi bi-x-circle" aria-hidden="true"></i>
                         </a>
                     @endif
                 </div>
@@ -462,7 +462,7 @@
                 <h5 class="modal-title fw-bold text-danger" id="modalForceCloseLabel">
                     <i class="bi bi-shield-x text-danger me-2"></i>Force Close Sesi Shift Kasir
                 </h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
             </div>
             <form id="formForceClose" method="POST" action="">
                 @csrf

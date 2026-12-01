@@ -31,11 +31,11 @@
                             </span>
                         </td>
                         <td class="text-center">
-                            <a href="{{ route('kategori.edit', $k->id) }}" class="btn btn-sm btn-primary" title="Edit">
-                                <i class="bi bi-pencil-square"></i>
+                            <a href="{{ route('kategori.edit', $k->id) }}" class="btn btn-sm btn-primary" aria-label="Edit kategori {{ $k->nama }}" title="Edit">
+                                <i class="bi bi-pencil-square" aria-hidden="true"></i>
                             </a>
-                            <button class="btn btn-sm btn-danger" title="Hapus" onclick="confirmDelete({{ $k->id }}, '{{ $k->nama }}')">
-                                <i class="bi bi-trash"></i>
+                            <button type="button" class="btn btn-sm btn-danger" aria-label="Hapus kategori {{ $k->nama }}" title="Hapus" onclick="confirmDelete({{ $k->id }}, '{{ $k->nama }}')">
+                                <i class="bi bi-trash" aria-hidden="true"></i>
                             </button>
                             <form id="delete-form-{{ $k->id }}" action="{{ route('kategori.destroy', $k->id) }}" method="POST" class="d-none">
                                 @csrf

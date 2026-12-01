@@ -61,11 +61,11 @@
                             </div>
                         </td>
                         <td class="text-center">
-                            <a href="{{ route('produk.edit', $p->id) }}" class="btn btn-sm btn-primary" title="Edit">
-                                <i class="bi bi-pencil-square"></i>
+                            <a href="{{ route('produk.edit', $p->id) }}" class="btn btn-sm btn-primary" aria-label="Edit produk {{ $p->nama_produk }}" title="Edit">
+                                <i class="bi bi-pencil-square" aria-hidden="true"></i>
                             </a>
-                            <button class="btn btn-sm btn-danger" title="Hapus" onclick="confirmDelete({{ $p->id }})">
-                                <i class="bi bi-trash"></i>
+                            <button type="button" class="btn btn-sm btn-danger" aria-label="Hapus produk {{ $p->nama_produk }}" title="Hapus" onclick="confirmDelete({{ $p->id }})">
+                                <i class="bi bi-trash" aria-hidden="true"></i>
                             </button>
                             <!-- Form Delete Tersembunyi -->
                             <form id="delete-form-{{ $p->id }}" action="{{ route('produk.destroy', $p->id) }}" method="POST" class="d-none">

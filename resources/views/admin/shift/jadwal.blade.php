@@ -10,13 +10,13 @@
     @if(session('success'))
     <div class="alert alert-success alert-dismissible fade show shadow-sm border-0 rounded-4 mb-4" role="alert">
         <i class="bi bi-check-circle-fill me-2"></i> {{ session('success') }}
-        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup"></button>
     </div>
     @endif
     @if(session('error'))
     <div class="alert alert-danger alert-dismissible fade show shadow-sm border-0 rounded-4 mb-4" role="alert">
         <i class="bi bi-exclamation-triangle-fill me-2"></i> {{ session('error') }}
-        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup"></button>
     </div>
     @endif
 
@@ -126,8 +126,8 @@
                                     <form action="{{ route('admin.shift.jadwal.toggle', $j->id) }}" method="POST" class="d-inline">
                                         @csrf
                                         @method('PATCH')
-                                        <button type="submit" class="btn btn-sm {{ $j->is_aktif ? 'btn-outline-warning' : 'btn-outline-success' }} rounded-pill px-3" title="{{ $j->is_aktif ? 'Nonaktifkan shift' : 'Aktifkan shift' }}">
-                                            <i class="bi {{ $j->is_aktif ? 'bi-pause-circle' : 'bi-play-circle' }}"></i>
+                                        <button type="submit" class="btn btn-sm {{ $j->is_aktif ? 'btn-outline-warning' : 'btn-outline-success' }} rounded-pill px-3" aria-label="{{ $j->is_aktif ? 'Nonaktifkan' : 'Aktifkan' }} shift {{ $j->nama_shift }}" title="{{ $j->is_aktif ? 'Nonaktifkan shift' : 'Aktifkan shift' }}">
+                                            <i class="bi {{ $j->is_aktif ? 'bi-pause-circle' : 'bi-play-circle' }}" aria-hidden="true"></i>
                                         </button>
                                     </form>
                                 </div>
@@ -142,29 +142,29 @@
                                         <h5 class="modal-title fw-bold text-secondary" id="modalEditLabel{{ $j->id }}">
                                             <i class="bi bi-pencil-square text-primary me-2"></i>Edit Jenis Shift
                                         </h5>
-                                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
                                     </div>
                                     <form action="{{ route('admin.shift.jadwal.update', $j->id) }}" method="POST">
                                         @csrf
                                         @method('PUT')
                                         <div class="modal-body py-3">
                                             <div class="mb-3">
-                                                <label class="form-label small fw-bold text-secondary">Nama Shift <span class="text-danger">*</span></label>
-                                                <input type="text" class="form-control" name="nama_shift" value="{{ $j->nama_shift }}" required>
+                                                <label for="nama_shift_{{ $j->id }}" class="form-label small fw-bold text-secondary">Nama Shift <span class="text-danger">*</span></label>
+                                                <input type="text" id="nama_shift_{{ $j->id }}" class="form-control" name="nama_shift" value="{{ $j->nama_shift }}" required>
                                             </div>
                                             <div class="row g-2 mb-3">
                                                 <div class="col-6">
-                                                    <label class="form-label small fw-bold text-secondary">Jam Mulai Acuan <span class="text-danger">*</span></label>
-                                                    <input type="time" class="form-control" name="jam_mulai" value="{{ \Carbon\Carbon::parse($j->jam_mulai)->format('H:i') }}" required>
+                                                    <label for="jam_mulai_{{ $j->id }}" class="form-label small fw-bold text-secondary">Jam Mulai Acuan <span class="text-danger">*</span></label>
+                                                    <input type="time" id="jam_mulai_{{ $j->id }}" class="form-control" name="jam_mulai" value="{{ \Carbon\Carbon::parse($j->jam_mulai)->format('H:i') }}" required>
                                                 </div>
                                                 <div class="col-6">
-                                                    <label class="form-label small fw-bold text-secondary">Jam Selesai Acuan <span class="text-danger">*</span></label>
-                                                    <input type="time" class="form-control" name="jam_selesai" value="{{ \Carbon\Carbon::parse($j->jam_selesai)->format('H:i') }}" required>
+                                                    <label for="jam_selesai_{{ $j->id }}" class="form-label small fw-bold text-secondary">Jam Selesai Acuan <span class="text-danger">*</span></label>
+                                                    <input type="time" id="jam_selesai_{{ $j->id }}" class="form-control" name="jam_selesai" value="{{ \Carbon\Carbon::parse($j->jam_selesai)->format('H:i') }}" required>
                                                 </div>
                                             </div>
                                             <div class="mb-3">
-                                                <label class="form-label small fw-bold text-secondary">Keterangan</label>
-                                                <input type="text" class="form-control" name="keterangan" value="{{ $j->keterangan }}" placeholder="Deskripsi shift...">
+                                                <label for="keterangan_{{ $j->id }}" class="form-label small fw-bold text-secondary">Keterangan</label>
+                                                <input type="text" id="keterangan_{{ $j->id }}" class="form-control" name="keterangan" value="{{ $j->keterangan }}" placeholder="Deskripsi shift...">
                                             </div>
                                             <div class="form-check form-switch mb-0">
                                                 <input class="form-check-input" type="checkbox" role="switch" id="is_aktif{{ $j->id }}" name="is_aktif" value="1" {{ $j->is_aktif ? 'checked' : '' }}>
@@ -205,28 +205,28 @@
                 <h5 class="modal-title fw-bold text-secondary" id="modalTambahLabel">
                     <i class="bi bi-plus-circle text-primary me-2"></i>Tambah Jenis Shift Baru
                 </h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
             </div>
             <form action="{{ route('admin.shift.jadwal.store') }}" method="POST">
                 @csrf
                 <div class="modal-body py-3">
                     <div class="mb-3">
-                        <label class="form-label small fw-bold text-secondary">Nama Shift <span class="text-danger">*</span></label>
-                        <input type="text" class="form-control" name="nama_shift" placeholder="Contoh: Middle, Malam, Event..." required>
+                        <label for="nama_shift_baru" class="form-label small fw-bold text-secondary">Nama Shift <span class="text-danger">*</span></label>
+                        <input type="text" id="nama_shift_baru" class="form-control" name="nama_shift" placeholder="Contoh: Middle, Malam, Event..." required>
                     </div>
                     <div class="row g-2 mb-3">
                         <div class="col-6">
-                            <label class="form-label small fw-bold text-secondary">Jam Mulai Acuan <span class="text-danger">*</span></label>
-                            <input type="time" class="form-control" name="jam_mulai" required>
+                            <label for="jam_mulai_baru" class="form-label small fw-bold text-secondary">Jam Mulai Acuan <span class="text-danger">*</span></label>
+                            <input type="time" id="jam_mulai_baru" class="form-control" name="jam_mulai" required>
                         </div>
                         <div class="col-6">
-                            <label class="form-label small fw-bold text-secondary">Jam Selesai Acuan <span class="text-danger">*</span></label>
-                            <input type="time" class="form-control" name="jam_selesai" required>
+                            <label for="jam_selesai_baru" class="form-label small fw-bold text-secondary">Jam Selesai Acuan <span class="text-danger">*</span></label>
+                            <input type="time" id="jam_selesai_baru" class="form-control" name="jam_selesai" required>
                         </div>
                     </div>
                     <div class="mb-3">
-                        <label class="form-label small fw-bold text-secondary">Keterangan</label>
-                        <input type="text" class="form-control" name="keterangan" placeholder="Contoh: Shift operasional tambahan...">
+                        <label for="keterangan_baru" class="form-label small fw-bold text-secondary">Keterangan</label>
+                        <input type="text" id="keterangan_baru" class="form-control" name="keterangan" placeholder="Contoh: Shift operasional tambahan...">
                     </div>
                     <div class="form-check form-switch mb-0">
                         <input class="form-check-input" type="checkbox" role="switch" id="is_aktif_new" name="is_aktif" value="1" checked>
