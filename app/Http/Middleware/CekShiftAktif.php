@@ -22,20 +22,19 @@ class CekShiftAktif
      */
     public function handle(Request $request, Closure $next): Response
     {
-        $userId = Auth::id();
+        $userId = Auth::id() ?? $request->user()?->id;
 
-        // Cek apakah kasir memiliki shift aktif hari ini
-        $shiftAktif = ShiftKasir::where('id_pengguna', $userId)
+        // Cek apakah kasir memiliki shift aktif (termasuk shift yang melintasi tengah malam)
+        $shiftAktif = $userId ? ShiftKasir::where('id_pengguna', $userId)
             ->where('status', 'aktif')
-            ->whereDate('tgl_shift', Carbon::today())
-            ->exists(); // gunakan exists() agar lebih efisien (tidak fetch seluruh row)
+            ->exists() : false;
 
         if (!$shiftAktif) {
             // Jika request berasal dari API (mobile) → kembalikan JSON error
             if ($request->expectsJson() || $request->is('api/*')) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Anda belum memulai shift hari ini. Silakan mulai shift terlebih dahulu.',
+                    'message' => 'Anda belum memulai shift aktif. Silakan mulai shift terlebih dahulu.',
                 ], 403);
             }
 

@@ -14,6 +14,7 @@ class Pesanan extends Model
     protected $fillable = [
         'kode_pesanan',
         'id_pengguna',
+        'id_shift',      // Relasi ke shift_kasir
         'no_meja',
         'total_harga',
         'uang_diterima', // Ditambahkan: nominal tunai yang diterima kasir
@@ -32,6 +33,11 @@ class Pesanan extends Model
     public function pengguna()
     {
         return $this->belongsTo(Pengguna::class, 'id_pengguna');
+    }
+
+    public function shiftKasir()
+    {
+        return $this->belongsTo(ShiftKasir::class, 'id_shift');
     }
 
     public function itemPesanan()

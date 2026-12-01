@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use App\Models\Produk;
 use App\Models\Pesanan;
 use App\Models\ItemPesanan;
+use App\Models\ShiftKasir;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Carbon\Carbon;
@@ -15,14 +16,32 @@ class PosController extends Controller
     // Tampilkan halaman utama Kasir (POS)
     public function index()
     {
+        // Ambil shift aktif milik kasir
+        $shiftAktif = ShiftKasir::where('id_pengguna', Auth::id())
+            ->where('status', 'aktif')
+            ->first();
+
         // Ambil semua produk yang tersedia
         $produk = Produk::with('kategori')->where('tersedia', true)->get();
-        return view('pos.index', compact('produk'));
+        return view('pos.index', compact('produk', 'shiftAktif'));
     }
 
     // Proses simpan pesanan dari AJAX
     public function bayar(Request $request)
     {
+        // ─── VALIDASI SIKLUS SHIFT KASIR ─────────────────────────────────────
+        // Pastikan kasir memiliki sesi shift aktif di server sebelum transaksi diproses
+        $shiftAktif = ShiftKasir::where('id_pengguna', Auth::id())
+            ->where('status', 'aktif')
+            ->first();
+
+        if (!$shiftAktif) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Tidak ada sesi shift aktif. Anda harus memulai shift terlebih dahulu sebelum memproses transaksi.',
+            ], 403);
+        }
+
         // ─── VALIDASI INPUT ───────────────────────────────────────────────────
         // HANYA validasi id_produk dan jumlah dari client.
         // harga_satuan, subtotal, dan total_harga DIABAIKAN — dihitung ulang di server.
@@ -115,10 +134,11 @@ class PosController extends Controller
             $kodePesanan = '#' . $tahun . '-' . str_pad($urutan, 3, '0', STR_PAD_LEFT);
 
             // ─── SIMPAN PESANAN ────────────────────────────────────────────────
-            // Menggunakan $totalHitung (server) dan $kembalian (server)
+            // Menggunakan $totalHitung (server) dan $kembalian (server), otomatis terhubung dengan sesi shift aktif
             $pesanan = Pesanan::create([
                 'kode_pesanan'  => $kodePesanan,
                 'id_pengguna'   => Auth::id(),
+                'id_shift'      => $shiftAktif->id, // Tautkan otomatis ke sesi shift aktif
                 'no_meja'       => $request->no_meja,
                 'total_harga'   => $totalHitung,   // dari server
                 'uang_diterima' => $uangDiterima,  // null jika bukan tunai

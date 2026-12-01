@@ -51,5 +51,6 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('/mulai', [ShiftController::class, 'mulai']);
         Route::post('/selesai', [ShiftController::class, 'selesai']);
         Route::get('/riwayat', [ShiftController::class, 'riwayat']);
+        Route::get('/detail/{id}', [ShiftController::class, 'show']);
     });
 });

@@ -28,26 +28,7 @@ Route::middleware('auth')->group(function () {
     
     // Route Khusus Admin
     Route::middleware('role:admin')->prefix('admin')->group(function () {
-        Route::get('/dashboard', function () {
-            $today = \Carbon\Carbon::today();
-            
-            // Statistik Hari Ini
-            $pendapatanHariIni = \App\Models\Pesanan::whereDate('tgl_pesanan', $today)
-                ->where('status', 'selesai')
-                ->sum('total_harga');
-                
-            $pesananHariIni = \App\Models\Pesanan::whereDate('tgl_pesanan', $today)->count();
-            
-            $totalProduk = \App\Models\Produk::count();
-            
-            // Pesanan Terbaru
-            $pesananTerbaru = \App\Models\Pesanan::with('pengguna')
-                ->orderBy('tgl_pesanan', 'desc')
-                ->take(5)
-                ->get();
-
-            return view('admin.dashboard', compact('pendapatanHariIni', 'pesananHariIni', 'totalProduk', 'pesananTerbaru'));
-        })->name('admin.dashboard');
+        Route::get('/dashboard', [App\Http\Controllers\DashboardController::class, 'index'])->name('admin.dashboard');
         
         // Manajemen Produk
         Route::resource('/produk', App\Http\Controllers\ProdukController::class)->names('produk');
@@ -67,6 +48,15 @@ Route::middleware('auth')->group(function () {
 
         // Manajemen Shift Kasir
         Route::get('/shift', [\App\Http\Controllers\ShiftAdminController::class, 'index'])->name('admin.shift');
+        Route::get('/shift/{id}', [\App\Http\Controllers\ShiftAdminController::class, 'show'])->name('admin.shift.show');
+        Route::post('/shift/{id}/periksa', [\App\Http\Controllers\ShiftAdminController::class, 'periksa'])->name('admin.shift.periksa');
+        Route::post('/shift/{id}/force-close', [\App\Http\Controllers\ShiftAdminController::class, 'forceClose'])->name('admin.shift.forceClose');
+
+        // Manajemen Jadwal & Jenis Shift
+        Route::get('/shift-jadwal', [\App\Http\Controllers\ShiftAdminController::class, 'jadwalIndex'])->name('admin.shift.jadwal');
+        Route::post('/shift-jadwal', [\App\Http\Controllers\ShiftAdminController::class, 'jadwalStore'])->name('admin.shift.jadwal.store');
+        Route::put('/shift-jadwal/{id}', [\App\Http\Controllers\ShiftAdminController::class, 'jadwalUpdate'])->name('admin.shift.jadwal.update');
+        Route::patch('/shift-jadwal/{id}/toggle', [\App\Http\Controllers\ShiftAdminController::class, 'jadwalToggle'])->name('admin.shift.jadwal.toggle');
 
         // Manajemen Pengguna
         Route::resource('/pengguna', App\Http\Controllers\PenggunaController::class)->names('admin.pengguna');
@@ -78,6 +68,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/shift', [\App\Http\Controllers\ShiftKasirController::class, 'index'])->name('kasir.shift');
         Route::post('/shift/mulai', [\App\Http\Controllers\ShiftKasirController::class, 'mulai'])->name('kasir.shift.mulai');
         Route::post('/shift/selesai', [\App\Http\Controllers\ShiftKasirController::class, 'selesai'])->name('kasir.shift.selesai');
+        Route::get('/shift/detail/{id}', [\App\Http\Controllers\ShiftKasirController::class, 'show'])->name('kasir.shift.detail');
 
         // Riwayat Pesanan — BEBAS diakses tanpa shift aktif
         Route::get('/riwayat-pesanan', [App\Http\Controllers\PosController::class, 'riwayat'])->name('kasir.riwayat');

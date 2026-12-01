@@ -45,8 +45,10 @@ return new class extends Migration
 
         // 3. Tambahkan constraint foreign key dan hapus kolom kategori lama
         Schema::table('produk', function (Blueprint $table) {
-            // Karena data sudah dimigrasikan, kita ubah kolom id_kategori agar NOT NULL
-            $table->unsignedBigInteger('id_kategori')->nullable(false)->change();
+            // Karena data sudah dimigrasikan, kita ubah kolom id_kategori agar NOT NULL (jika bukan sqlite)
+            if (DB::getDriverName() !== 'sqlite') {
+                $table->unsignedBigInteger('id_kategori')->nullable(false)->change();
+            }
             
             $table->foreign('id_kategori')->references('id')->on('kategori')->onDelete('restrict');
             $table->dropColumn('kategori');

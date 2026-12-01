@@ -5,6 +5,28 @@
 
 @section('content')
 <div class="row g-3">
+    @if(isset($shiftAktif) && $shiftAktif)
+    <div class="col-12">
+        <div class="alert alert-light border shadow-sm rounded-4 py-2 px-3 d-flex flex-wrap justify-content-between align-items-center mb-0">
+            <div class="d-flex align-items-center">
+                <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 px-2 py-1 rounded-pill me-2">
+                    <span class="spinner-grow spinner-grow-sm me-1" style="width: 0.4rem; height: 0.4rem;"></span> Live
+                </span>
+                <span class="fw-bold text-dark me-2">Sesi Shift #{{ $shiftAktif->id }} ({{ ucfirst($shiftAktif->nama_shift) }})</span>
+                <small class="text-muted d-none d-md-inline">
+                    &bull; Mulai: {{ $shiftAktif->jam_mulai ? \Carbon\Carbon::parse($shiftAktif->jam_mulai)->format('H:i') : '-' }}
+                    &bull; Modal Awal: Rp {{ number_format($shiftAktif->modal_awal, 0, ',', '.') }}
+                </small>
+            </div>
+            <div>
+                <a href="{{ route('kasir.shift') }}" class="btn btn-sm btn-outline-secondary rounded-pill px-3">
+                    <i class="bi bi-clock-history me-1"></i>Ringkasan / Akhiri Shift
+                </a>
+            </div>
+        </div>
+    </div>
+    @endif
+
     <!-- Kiri: Grid Produk -->
     <div class="col-md-8">
         <div class="card shadow-sm h-100">

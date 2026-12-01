@@ -54,12 +54,12 @@ class Pengguna extends Authenticatable
     }
 
     /**
-     * Relasi: shift aktif milik kasir pada hari ini.
+     * Relasi: shift aktif milik kasir.
+     * Mengambil shift yang berstatus 'aktif' milik kasir (termasuk yang melintasi tengah malam).
      */
     public function shiftAktif()
     {
         return $this->hasOne(ShiftKasir::class, 'id_pengguna')
-            ->where('status', 'aktif')
-            ->whereDate('tgl_shift', \Carbon\Carbon::today());
+            ->where('status', 'aktif');
     }
 }

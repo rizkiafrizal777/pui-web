@@ -4,6 +4,7 @@ namespace App\Exports;
 
 use App\Models\Pesanan;
 use App\Models\Pengguna;
+use App\Models\ShiftKasir;
 use Carbon\Carbon;
 use Maatwebsite\Excel\Concerns\FromCollection;
 use Maatwebsite\Excel\Concerns\WithHeadings;
@@ -19,19 +20,21 @@ class LaporanPenjualanExport implements FromCollection, WithHeadings, WithMappin
     protected $sampai;
     protected $kasirId;
     protected $namaShift;
+    protected $idShift;
     protected $namaKasir;
     protected $totalPendapatan = 0;
     protected $barisTerakhir = 0;
 
     /**
-     * Constructor dengan parameter tanggal, kasir_id, dan nama_shift.
+     * Constructor dengan parameter tanggal, kasir_id, nama_shift, dan id_shift.
      */
-    public function __construct($dari, $sampai, $kasirId = null, $namaShift = null)
+    public function __construct($dari, $sampai, $kasirId = null, $namaShift = null, $idShift = null)
     {
         $this->dari = $dari;
         $this->sampai = $sampai;
         $this->kasirId = $kasirId;
         $this->namaShift = $namaShift;
+        $this->idShift = $idShift;
 
         // Ambil nama kasir jika kasirId ditentukan
         if ($this->kasirId) {
@@ -49,7 +52,7 @@ class LaporanPenjualanExport implements FromCollection, WithHeadings, WithMappin
         $start = Carbon::parse($this->dari)->startOfDay();
         $end = Carbon::parse($this->sampai)->endOfDay();
 
-        $query = Pesanan::with(['pengguna', 'itemPesanan'])
+        $query = Pesanan::with(['pengguna', 'shiftKasir', 'itemPesanan'])
             ->whereBetween('tgl_pesanan', [$start, $end]);
 
         // Filter kasir jika ada
@@ -59,10 +62,26 @@ class LaporanPenjualanExport implements FromCollection, WithHeadings, WithMappin
 
         // Filter shift jika ada
         if ($this->namaShift) {
-            $query->whereHas('pengguna.shiftKasir', function($q) {
-                $q->where('nama_shift', $this->namaShift)
-                  ->whereBetween('tgl_shift', [$this->dari, $this->sampai]);
+            $namaShift = $this->namaShift;
+            $dari = $this->dari;
+            $sampai = $this->sampai;
+
+            $query->where(function($q) use ($namaShift, $dari, $sampai) {
+                $q->whereHas('shiftKasir', function($sq) use ($namaShift) {
+                    $sq->where('nama_shift', $namaShift);
+                })->orWhere(function($oq) use ($namaShift, $dari, $sampai) {
+                    $oq->whereNull('id_shift')
+                       ->whereHas('pengguna.shiftKasir', function($psq) use ($namaShift, $dari, $sampai) {
+                           $psq->where('nama_shift', $namaShift)
+                               ->whereBetween('tgl_shift', [$dari, $sampai]);
+                       });
+                });
             });
+        }
+
+        // Filter sesi shift spesifik jika ada
+        if ($this->idShift) {
+            $query->where('id_shift', $this->idShift);
         }
 
         $pesanans = $query->orderBy('tgl_pesanan', 'asc')->get();
@@ -92,7 +111,7 @@ class LaporanPenjualanExport implements FromCollection, WithHeadings, WithMappin
         // Jika baris footer
         if (isset($pesanan['is_footer'])) {
             return [
-                '', '', '', '', 
+                '', '', '', '', '',
                 'TOTAL PENDAPATAN', 
                 $pesanan['total_pendapatan'], 
                 '', ''
@@ -107,9 +126,16 @@ class LaporanPenjualanExport implements FromCollection, WithHeadings, WithMappin
             }
         }
 
+        // Keterangan sesi shift
+        $sesiText = '-';
+        if (isset($pesanan['shift_kasir']) && is_array($pesanan['shift_kasir'])) {
+            $sesiText = '#' . $pesanan['shift_kasir']['id'] . ' (' . ucfirst($pesanan['shift_kasir']['nama_shift']) . ')';
+        }
+
         return [
             $pesanan['kode_pesanan'],
             Carbon::parse($pesanan['tgl_pesanan'])->format('d-m-Y H:i'),
+            $sesiText,
             $pesanan['no_meja'] ?? '-',
             $pesanan['pengguna']['nama'] ?? '-',
             $totalItem,
@@ -124,14 +150,20 @@ class LaporanPenjualanExport implements FromCollection, WithHeadings, WithMappin
      */
     public function headings(): array
     {
+        $shiftText = $this->namaShift ? ucfirst($this->namaShift) : 'Semua Shift';
+        if ($this->idShift) {
+            $shiftText .= ' (Sesi #' . $this->idShift . ')';
+        }
+
         return [
             ['Laporan Penjualan Ngesis Coffee'],
             ['Periode  : ' . $this->dari . ' s/d ' . $this->sampai],
             ['Kasir    : ' . ($this->namaKasir ?? 'Semua Kasir')],
-            ['Shift    : ' . ($this->namaShift ? ucfirst($this->namaShift) : 'Semua Shift')],
+            ['Shift    : ' . $shiftText],
             [
                 'Kode Pesanan',
                 'Tanggal',
+                'Sesi Shift',
                 'No. Meja',
                 'Kasir',
                 'Total Item',
@@ -148,36 +180,44 @@ class LaporanPenjualanExport implements FromCollection, WithHeadings, WithMappin
     public function styles(Worksheet $sheet)
     {
         // Merge cell untuk baris header info
-        $sheet->mergeCells('A1:H1');
-        $sheet->mergeCells('A2:H2');
-        $sheet->mergeCells('A3:H3');
-        $sheet->mergeCells('A4:H4');
+        $sheet->mergeCells('A1:I1');
+        $sheet->mergeCells('A2:I2');
+        $sheet->mergeCells('A3:I3');
+        $sheet->mergeCells('A4:I4');
         
         // Style judul utama
         $sheet->getStyle('A1')->getFont()->setBold(true)->setSize(14);
         $sheet->getStyle('A1')->getAlignment()->setHorizontal(\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_CENTER);
 
-        // Style info laporan
-        $sheet->getStyle('A2:A4')->getFont()->setBold(true);
+        // Style info filter
+        $sheet->getStyle('A2:A4')->getFont()->setItalic(true)->setSize(10);
 
-        // Style header tabel (Baris ke-5)
-        $sheet->getStyle('A5:H5')->getFont()->setBold(true);
-        $sheet->getStyle('A5:H5')->getFill()
-            ->setFillType(\PhpOffice\PhpSpreadsheet\Style\Fill::FILL_SOLID)
-            ->getStartColor()->setARGB('FFD9D9D9');
+        // Style header kolom tabel (baris 5)
+        $sheet->getStyle('A5:I5')->getFont()->setBold(true)->setColor(new \PhpOffice\PhpSpreadsheet\Style\Color('FFFFFF'));
+        $sheet->getStyle('A5:I5')->getFill()->setFillType(\PhpOffice\PhpSpreadsheet\Style\Fill::FILL_SOLID);
+        $sheet->getStyle('A5:I5')->getFill()->getStartColor()->setRGB('6F4E37'); // Warna tema kopi
+        $sheet->getStyle('A5:I5')->getAlignment()->setHorizontal(\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_CENTER);
 
-        // Style baris total di baris terakhir (Bold & background kuning)
-        $barisTotal = $this->barisTerakhir;
-        $sheet->getStyle('A' . $barisTotal . ':H' . $barisTotal)->getFont()->setBold(true);
-        $sheet->getStyle('A' . $barisTotal . ':H' . $barisTotal)->getFill()
-            ->setFillType(\PhpOffice\PhpSpreadsheet\Style\Fill::FILL_SOLID)
-            ->getStartColor()->setARGB('FFFFFF00'); // Background kuning
+        // Format angka kolom total harga (kolom G)
+        $sheet->getStyle('G6:G' . $this->barisTerakhir)->getNumberFormat()->setFormatCode('#,##0');
+
+        // Style baris footer total pendapatan
+        if ($this->barisTerakhir > 5) {
+            $sheet->getStyle('F' . $this->barisTerakhir . ':G' . $this->barisTerakhir)->getFont()->setBold(true);
+            $sheet->getStyle('A' . $this->barisTerakhir . ':I' . $this->barisTerakhir)->getFill()->setFillType(\PhpOffice\PhpSpreadsheet\Style\Fill::FILL_SOLID);
+            $sheet->getStyle('A' . $this->barisTerakhir . ':I' . $this->barisTerakhir)->getFill()->getStartColor()->setRGB('E9ECEF');
+            $sheet->getStyle('F' . $this->barisTerakhir)->getAlignment()->setHorizontal(\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_RIGHT);
+        }
+
+        // Border tipis untuk seluruh tabel data
+        $borderRange = 'A5:I' . $this->barisTerakhir;
+        $sheet->getStyle($borderRange)->getBorders()->getAllBorders()->setBorderStyle(\PhpOffice\PhpSpreadsheet\Style\Border::BORDER_THIN);
 
         return [];
     }
 
     /**
-     * Judul Sheet.
+     * Nama sheet dalam file Excel.
      */
     public function title(): string
     {

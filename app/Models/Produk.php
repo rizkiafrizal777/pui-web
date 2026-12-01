@@ -19,7 +19,31 @@ class Produk extends Model
         'deskripsi',
         'tersedia',
         'stok',
+        'stok_minimum',
     ];
+
+    protected $casts = [
+        'harga'        => 'decimal:2',
+        'stok'         => 'integer',
+        'stok_minimum' => 'integer',
+    ];
+
+    /**
+     * Cek apakah stok berada di bawah atau sama dengan stok minimum (default 5 jika tidak diset).
+     */
+    public function getIsStokMenipisAttribute(): bool
+    {
+        $min = $this->stok_minimum ?? 5;
+        return $this->stok <= $min;
+    }
+
+    /**
+     * Cek apakah stok sudah 0 / habis.
+     */
+    public function getIsStokHabisAttribute(): bool
+    {
+        return $this->stok <= 0;
+    }
 
     public function kategori()
     {

@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use App\Models\Produk;
 use App\Models\Pesanan;
 use App\Models\ItemPesanan;
+use App\Models\ShiftKasir;
 use Illuminate\Support\Facades\DB;
 use Carbon\Carbon;
 
@@ -57,6 +58,20 @@ class PesananController extends Controller
     // Proses simpan pesanan / checkout (API)
     public function store(Request $request)
     {
+        $userId = $request->user()->id;
+
+        // Validasi sesi shift kasir aktif di backend
+        $shiftAktif = ShiftKasir::where('id_pengguna', $userId)
+            ->where('status', 'aktif')
+            ->first();
+
+        if (!$shiftAktif) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Tidak ada sesi shift aktif. Anda harus memulai shift terlebih dahulu sebelum membuat pesanan.',
+            ], 403);
+        }
+
         // Validasi input dari mobile
         $request->validate([
             'items'              => 'required|array|min:1',
@@ -130,10 +145,11 @@ class PesananController extends Controller
 
             $kodePesanan = '#' . $tahun . '-' . str_pad($urutan, 3, '0', STR_PAD_LEFT);
 
-            // Simpan Pesanan
+            // Simpan Pesanan (terhubung otomatis ke sesi shift aktif)
             $pesanan = Pesanan::create([
                 'kode_pesanan'  => $kodePesanan,
                 'id_pengguna'   => $request->user()->id, // Diambil dari token
+                'id_shift'      => $shiftAktif->id,      // Tautkan ke ID shift aktif
                 'no_meja'       => $request->no_meja,
                 'total_harga'   => $totalHitung,
                 'uang_diterima' => $uangDiterima,
